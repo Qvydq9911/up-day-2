@@ -1,60 +1,52 @@
 <?php
-class Book {
-    public $title;
-    public $author;
-    private $year;
-    private $pages;
+class Fraction{
 
-    public function __construct($title, $author, $year, $pages) {
-        $this->title = $title;
-        $this->author = $author;
-        $this->year = $this->validateYear($year);
-        $this->pages = $pages;
-    }
+    private $numerator;
+    private $denominator;
 
-    private function validateYear($y) {
-        $currentYear = date('Y');
-        if ($y < 1450 || $y > $currentYear) {
-            return 0;
+    const DEFAULT_NUMERATOR = 1;
+    const DEFAULT_DENOMINATOR = 1;
+
+    public function __construct($numerator, $denominator) {
+        $this->numerator = $numerator;
+
+        if ($denominator == 0) {
+            echo "Предупреждение: знаменатель не может быть 0. Установленно значение по умолчанию: " . self::DEFAULT_DENOMINATOR . "\n";
+            $this->denominator = self::DEFAULT_NUMERATOR;
+        } else {
+            $this->denominator = $denominator;
         }
-        return $y;
     }
 
-    public function getInfo() {
-        $yearText = $this->year > 0 ? "{$this->year} г." : "год неизвестен";
-        return "\"{$this->title}\", {$this->author}, {$yearText}, {$this->pages} стр.";
+    public function __toString() {
+        return "{$this->numerator}/{$this->denominator}";
     }
 
-    public function isThick() {
-        return $this->pages > 500;
+    public function toDecimal() {
+        return round($this->numerator / $this->denominator, 2);
     }
 
-    public function getYear() {
-        return $this->year;
-    }
-
-    public function setYear($y) {
-        $this->year = $this->validateYear($y);
+    public function __get($name){
+        switch ($name) {
+            case "decimal":
+                return $this->toDecimal();
+            case "numerator":
+                return $this->numerator;
+            case "denominator":
+                return $this->denominator;
+            default:
+                return "нет такого свойства";
+        }
     }
 }
 
-echo ('Практическая работа №4: задание №1 - Класс Книга') . "\n";
-$books = [
-    new Book("Война и мир", "Л.Н.Толстой", 1869, 1225),
-    new Book("Мастер и Маргарита", "М.А.Булгаков", 1967, 480),
-    new Book("Слово о полку Игореве", "Неизвестный автор", 1185, 120),
-];
+echo "Практическая работа №5: задание №1 - Класс Дробь" . "\n";
 
-foreach ($books as $book) {
-    echo $book->getInfo();
-    if ($book->isThick()) {
-        echo " - объёмное издание";
-    }
-    echo "\n";
-}
+$f1 = new Fraction(3, 4);
+echo "Дробь f1 (через echo): " . $f1 . "\n";
+echo "Десятичное значение f1 (через -> decimal): " . $f1->decimal . "\n";
 
-$books[2]->setYear(2020);
-echo "После setYear(2020): " . $books[2]->getYear() . "\n";
-$books[2]->setYear(3000);
-echo "После setYear(3000): " . $books[2]->getYear() . "\n";
+$f2 = new Fraction(10, 0);
+echo "Дробь f2 (через echo): " . $f2 . "\n";
+echo "Десятичное значение f2 (через -> decimal): " . $f2->decimal . "\n";
 ?>
